@@ -13,11 +13,10 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.powermock.api.mockito.PowerMockito;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.JobParametersBuilder;
-import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
+import org.springframework.batch.core.launch.JobOperator;
 import org.springframework.test.util.ReflectionTestUtils;
 import uk.gov.hmcts.reform.data.ingestion.DataIngestionLibraryRunner;
 import uk.gov.hmcts.reform.data.ingestion.camel.service.AuditServiceImpl;
@@ -32,8 +31,8 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.mockito.MockitoAnnotations.openMocks;
-import static org.powermock.api.mockito.PowerMockito.when;
 import static uk.gov.hmcts.reform.data.ingestion.camel.util.MappingConstants.DIRECT_JRD;
 import static uk.gov.hmcts.reform.data.ingestion.camel.util.MappingConstants.START_ROUTE;
 
@@ -46,7 +45,7 @@ class DataIngestionLibraryRunnerTest {
     @Mock
     Job jobMock;
     @Mock
-    JobLauncher jobLauncherMock;
+    JobOperator jobOperatorMock;
 
     @Mock
     CamelContext camelContext;
@@ -83,7 +82,7 @@ class DataIngestionLibraryRunnerTest {
         when(cloudBlockBlob.exists()).thenReturn(true);
         when(blobProperties.getLastModified()).thenReturn(OffsetDateTime.now());
 
-        BlobServiceClientBuilder mockBuilder = PowerMockito.mock(BlobServiceClientBuilder.class);
+        BlobServiceClientBuilder mockBuilder = mock(BlobServiceClientBuilder.class);
         Mockito.when(mockBuilder.endpoint(anyString())).thenReturn(mockBuilder);
         Mockito.when(mockBuilder.credential(any(StorageSharedKeyCredential.class))).thenReturn(mockBuilder);
         Mockito.when(mockBuilder.buildClient()).thenReturn(blobClient);
@@ -95,7 +94,7 @@ class DataIngestionLibraryRunnerTest {
     void runWhenAuditingCompleteIsFalseTest() throws Exception {
         when(auditServiceImpl.isAuditingCompleted()).thenReturn(false);
         dataIngestionLibraryRunner.run(jobMock, paramsMock);
-        verify(jobLauncherMock, times(1)).run(jobMock, paramsMock);
+        verify(jobOperatorMock, times(1)).start(jobMock, paramsMock);
     }
 
     @Test
@@ -114,7 +113,7 @@ class DataIngestionLibraryRunnerTest {
                 .addString(START_ROUTE, DIRECT_JRD)
                 .toJobParameters();
         dataIngestionLibraryRunner.run(jobMock, params);
-        verify(jobLauncherMock, times(0)).run(jobMock, params);
+        verify(jobOperatorMock, times(0)).start(jobMock, params);
     }
 
     @Test
@@ -126,12 +125,12 @@ class DataIngestionLibraryRunnerTest {
                 .addString(START_ROUTE, DIRECT_JRD)
                 .toJobParameters();
         dataIngestionLibraryRunner.run(jobMock, params);
-        verify(jobLauncherMock, times(0)).run(jobMock, params);
+        verify(jobOperatorMock, times(0)).start(jobMock, params);
     }
 
     @Test
     void runWhenIdempotentIsFalse() throws Exception {
         dataIngestionLibraryRunner.run(jobMock, paramsMock);
-        verify(jobLauncherMock, times(1)).run(jobMock, paramsMock);
+        verify(jobOperatorMock, times(1)).start(jobMock, paramsMock);
     }
 }

@@ -1,7 +1,8 @@
 package uk.gov.hmcts.reform.data.ingestion.configuration;
 
+import jakarta.validation.ConstraintValidatorFactory;
 import org.apache.camel.component.bean.validator.HibernateValidationProviderResolver;
-import org.hibernate.validator.internal.engine.constraintvalidation.ConstraintValidatorFactoryImpl;
+import org.hibernate.validator.constraintvalidation.spi.DefaultConstraintValidatorFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -14,8 +15,8 @@ public class ValidatorConfig {
     }
 
     @Bean("myConstraintValidatorFactory")
-    ConstraintValidatorFactoryImpl constraintValidatorFactory() {
-        return new ConstraintValidatorFactoryImpl();
+    ConstraintValidatorFactory constraintValidatorFactory() {
+        return new DefaultConstraintValidatorFactory();
     }
 
 }
