@@ -8,7 +8,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.context.ApplicationContext;
-import org.springframework.test.util.ReflectionTestUtils;
 import uk.gov.hmcts.reform.data.ingestion.camel.exception.RouteFailedException;
 import uk.gov.hmcts.reform.data.ingestion.camel.route.beans.RouteProperties;
 import uk.gov.hmcts.reform.data.ingestion.camel.util.MappingConstants;
@@ -81,17 +80,14 @@ public class HeaderValidationProcessorTest {
 
         String cvsHeaderExpected = "ePIMS_ID,Site_Name,Court_Name,Court_Status,Court_Open_Date";
 
-        RouteProperties routePropertiesMock = mock(RouteProperties.class);
-        ReflectionTestUtils.setField(routePropertiesMock,"isHeaderValidationEnabled","true");
-        ReflectionTestUtils.setField(routePropertiesMock,"csvHeadersExpected",cvsHeaderExpected);
-
-        RouteProperties routePropertiesSpy =  Mockito.spy(routePropertiesMock);
-
+        RouteProperties routeProperties = new RouteProperties();
+        routeProperties.setIsHeaderValidationEnabled("true");
+        routeProperties.setCsvHeadersExpected(cvsHeaderExpected);
+        RouteProperties routePropertiesSpy = Mockito.spy(routeProperties);
 
         when(exchangeMock.getIn().getHeader(MappingConstants.ROUTE_DETAILS)).thenReturn(routePropertiesSpy);
 
         String msgBody = "\ufeffePIMS_ID,Site_Name,Court_Name,Court_Status,Court_Open_Date";
-
 
         InputStream inputStream = toInputStream(msgBody, "UTF-8");
 

@@ -109,7 +109,7 @@ public class AuditServiceImplTest {
         dataLoadAuditUnderTest.auditException(camelContext, "exceptionMessage");
         verify(dataLoadAuditUnderTest).auditException(camelContext, "exceptionMessage");
         verify(exchange, times(1)).getContext();
-        verify(mockJdbcTemplate, times(1)).update(any(), (Object[]) any());
+        verify(mockJdbcTemplate, times(1)).update(anyString(), any(), any(), any(), any(), any());
         verify(platformTransactionManager, times(1)).getTransaction(any());
         verify(platformTransactionManager, times(1)).commit(transactionStatus);
     }

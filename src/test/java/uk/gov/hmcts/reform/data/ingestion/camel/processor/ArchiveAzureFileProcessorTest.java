@@ -7,7 +7,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.junit.Assert;
 import org.junit.jupiter.api.Test;
-import org.mockito.internal.util.reflection.FieldSetter;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -50,16 +50,11 @@ public class ArchiveAzureFileProcessorTest {
         when(exchangeMock.getMessage()).thenReturn(messageMock);
         when(consumerTemplateMock.receiveBody(any(String.class), any(Long.class))).thenReturn(file);
 
-        FieldSetter.setField(azureFileProcessor, azureFileProcessor
-            .getClass().getDeclaredField("archivalFileNames"), archivalFileNames);
-        FieldSetter.setField(azureFileProcessor, azureFileProcessor
-            .getClass().getDeclaredField("activeBlobs"), "file:");
-        FieldSetter.setField(azureFileProcessor, azureFileProcessor
-            .getClass().getDeclaredField("archivalCred"), "");
-        FieldSetter.setField(azureFileProcessor, azureFileProcessor
-            .getClass().getDeclaredField("archivalDateFormat"), "dd-MM-yyyy--HH-mm");
-        FieldSetter.setField(azureFileProcessor, azureFileProcessor
-            .getClass().getDeclaredField("fileReadTimeOut"), 1000);
+        ReflectionTestUtils.setField(azureFileProcessor, "archivalFileNames", archivalFileNames);
+        ReflectionTestUtils.setField(azureFileProcessor, "activeBlobs", "file:");
+        ReflectionTestUtils.setField(azureFileProcessor, "archivalCred", "");
+        ReflectionTestUtils.setField(azureFileProcessor, "archivalDateFormat", "dd-MM-yyyy--HH-mm");
+        ReflectionTestUtils.setField(azureFileProcessor, "fileReadTimeOut", 1000);
 
         azureFileProcessor.process(exchangeMock);
         Assert.assertNotNull(exchangeMock);

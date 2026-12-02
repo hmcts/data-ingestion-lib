@@ -7,9 +7,9 @@ import com.azure.storage.blob.BlobServiceClientBuilder;
 import com.azure.storage.common.StorageSharedKeyCredential;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.camel.CamelContext;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.launch.JobOperator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -23,9 +23,9 @@ import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
-import static uk.gov.hmcts.reform.data.ingestion.camel.util.MappingConstants.SCHEDULER_START_TIME;
-import static uk.gov.hmcts.reform.data.ingestion.camel.util.MappingConstants.IS_START_ROUTE_JRD;
 import static uk.gov.hmcts.reform.data.ingestion.camel.util.MappingConstants.IS_NOT_BLANK;
+import static uk.gov.hmcts.reform.data.ingestion.camel.util.MappingConstants.IS_START_ROUTE_JRD;
+import static uk.gov.hmcts.reform.data.ingestion.camel.util.MappingConstants.SCHEDULER_START_TIME;
 import static uk.gov.hmcts.reform.data.ingestion.camel.util.MappingConstants.START_ROUTE;
 
 /**
@@ -39,7 +39,7 @@ import static uk.gov.hmcts.reform.data.ingestion.camel.util.MappingConstants.STA
 public class DataIngestionLibraryRunner {
 
     @Autowired
-    JobLauncher jobLauncher;
+    JobOperator jobOperator;
 
     @Autowired
     protected AuditServiceImpl auditServiceImpl;
@@ -74,7 +74,7 @@ public class DataIngestionLibraryRunner {
         }
 
         log.info("{}:: Data Ingestion Library starts::", logComponentName);
-        jobLauncher.run(job, params);
+        jobOperator.start(job, params);
         log.info("{}:: Data Ingestion Library job run completed::", logComponentName);
     }
 

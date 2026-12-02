@@ -15,7 +15,6 @@ import org.apache.camel.spi.Registry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
-import org.powermock.api.mockito.PowerMockito;
 import uk.gov.hmcts.reform.data.ingestion.camel.exception.RouteFailedException;
 import uk.gov.hmcts.reform.data.ingestion.camel.route.beans.RouteProperties;
 import uk.gov.hmcts.reform.data.ingestion.camel.service.AuditServiceImpl;
@@ -55,11 +54,11 @@ public class FileReaderTest {
     FileReadProcessor fileReadProcessor = spy(new FileReadProcessor());
     @Mock
     AzureBlobConfig azureBlobConfig;
-    BlobServiceClient blobClient = PowerMockito.mock(BlobServiceClient.class);
-    BlobContainerClient container = PowerMockito.mock(BlobContainerClient.class);
+    BlobServiceClient blobClient = mock(BlobServiceClient.class);
+    BlobContainerClient container = mock(BlobContainerClient.class);
     @Mock
     BlobClient cloudBlockBlob;
-    BlobProperties blobProperties = PowerMockito.mock(BlobProperties.class);
+    BlobProperties blobProperties = mock(BlobProperties.class);
     @Mock
     AuditServiceImpl auditService;
     @Mock
@@ -93,7 +92,7 @@ public class FileReaderTest {
         when(exchangeMock.getContext().createConsumerTemplate()).thenReturn(consumerTemplate);
         when(camelContext.getGlobalOption(SCHEDULER_START_TIME)).thenReturn(String.valueOf(new Date().getTime()));
 
-        BlobServiceClientBuilder mockBuilder = PowerMockito.mock(BlobServiceClientBuilder.class);
+        BlobServiceClientBuilder mockBuilder = mock(BlobServiceClientBuilder.class);
         when(mockBuilder.endpoint(anyString())).thenReturn(mockBuilder);
         when(mockBuilder.credential(any(StorageSharedKeyCredential.class))).thenReturn(mockBuilder);
         when(mockBuilder.buildClient()).thenReturn(blobClient);
